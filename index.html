@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>PhysicsLab — Learn Physics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --bg2: #111d31;
+      --panel: rgba(23, 37, 59, .68);
+      --panel-strong: rgba(25, 41, 66, .9);
+      --border: rgba(255,255,255,.11);
+      --text: #edf4ff;
+      --muted: #9aabc2;
+      --accent: #65d6c4;
+      --accent2: #7c9cff;
+      --danger: #ff6b78;
+      --success: #45d6a3;
+      --shadow: 0 18px 50px rgba(0,0,0,.22);
+      --input: rgba(5, 13, 27, .45);
+    }
+    body.light {
+      color-scheme: light;
+      --bg: #edf3fa;
+      --bg2: #dfe9f5;
+      --panel: rgba(255,255,255,.66);
+      --panel-strong: rgba(255,255,255,.92);
+      --border: rgba(31, 54, 82, .13);
+      --text: #17243a;
+      --muted: #61728a;
+      --accent: #087f79;
+      --accent2: #496ee8;
+      --danger: #d84255;
+      --success: #087f5b;
+      --shadow: 0 18px 50px rgba(35,57,83,.10);
+      --input: rgba(255,255,255,.7);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; overflow-x: hidden; }
+    body {
+      min-height: 100dvh; font-family: 'Cairo', sans-serif; color: var(--text);
+      background: radial-gradient(circle at 12% 10%, rgba(68,117,211,.22), transparent 28%),
+                  radial-gradient(circle at 90% 80%, rgba(35,190,165,.15), transparent 30%),
+                  linear-gradient(135deg, var(--bg), var(--bg2));
+      background-attachment: fixed; transition: background .25s, color .25s;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100dvh; }
+    .sidebar {
+      width: 250px; position: fixed; inset: 0 auto 0 0; padding: 28px 18px;
+      background: var(--panel); border-right: 1px solid var(--border);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      display: flex; flex-direction: column; z-index: 20;
+    }
+    .brand { display:flex; align-items:center; gap:12px; padding: 2px 10px 32px; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:14px;
+      color:#071b25; background:linear-gradient(135deg,var(--accent),#9ce8d6); font-size:20px; }
+    .brand strong { display:block; font-size:18px; letter-spacing:.2px; }
+    .brand small { color:var(--muted); font-size:11px; }
+    .nav-label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:1.3px; padding:0 12px 10px; }
+    .nav-list { display:grid; gap:7px; }
+    .nav-btn { display:flex; align-items:center; gap:13px; width:100%; padding:12px 14px; border:1px solid transparent;
+      border-radius:13px; color:var(--muted); background:transparent; text-align:left; transition:.2s; }
+    .nav-btn i { width:20px; text-align:center; font-size:16px; }
+    .nav-btn:hover, .nav-btn.active { color:var(--text); background:rgba(101,214,196,.12); border-color:rgba(101,214,196,.18); }
+    .nav-btn.active i { color:var(--accent); }
+    .sidebar-bottom { margin-top:auto; }
+    .theme-btn { width:100%; display:flex; gap:12px; align-items:center; padding:12px 14px; border:1px solid var(--border);
+      color:var(--text); background:var(--panel); border-radius:13px; }
+    .main { margin-left:250px; padding: 28px 34px 44px; min-height:100dvh; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; }
+    h1 { font-size:clamp(24px,3vw,34px); margin:2px 0 0; line-height:1.35; }
+    .top-sub { color:var(--muted); font-size:13px; margin-top:3px; }
+    .avatar { width:43px; height:43px; border-radius:15px; display:grid; place-items:center; color:var(--accent);
+      background:var(--panel); border:1px solid var(--border); }
+    .page { display:none; animation:rise .28s ease; }
+    .page.active { display:block; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px) } to {opacity:1;transform:none} }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:8px 0 18px; }
+    .section-head h2 { margin:0; font-size:21px; }
+    .section-head p { color:var(--muted); margin:3px 0 0; font-size:13px; }
+    .glass { background:var(--panel); border:1px solid var(--border); box-shadow:var(--shadow);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-radius:20px; }
+    .chapter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+    .chapter-card { min-height:170px; padding:20px; position:relative; overflow:hidden; transition:transform .2s,border-color .2s; }
+    .chapter-card:not(.locked):hover { transform:translateY(-4px); border-color:rgba(101,214,196,.4); }
+    .chapter-card.locked { filter:grayscale(1); opacity:.52; }
+    .chapter-icon { width:43px; height:43px; display:grid; place-items:center; border-radius:14px; color:var(--accent);
+      background:rgba(101,214,196,.12); font-size:18px; margin-bottom:16px; }
+    .chapter-card h3 { margin:0 0 4px; font-size:16px; }
+    .chapter-card p { color:var(--muted); font-size:12px; margin:0; }
+    .chapter-meta { display:flex; justify-content:space-between; align-items:center; margin-top:18px; color:var(--muted); font-size:11px; }
+    .pill { padding:4px 9px; border-radius:30px; background:rgba(101,214,196,.12); color:var(--accent); font-size:10px; font-weight:700; }
+    .locked .pill { background:rgba(150,160,175,.15); color:var(--muted); }
+    .welcome { padding:23px 26px; margin-bottom:25px; display:flex; justify-content:space-between; align-items:center; gap:20px;
+      background:linear-gradient(110deg,rgba(101,214,196,.15),rgba(124,156,255,.10)),var(--panel); }
+    .welcome h2 { margin:0 0 5px; font-size:20px; }
+    .welcome p { color:var(--muted); margin:0; font-size:13px; }
+    .welcome-art { font-size:46px; color:var(--accent); opacity:.85; padding:0 14px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0; }
+    .tab-btn { border:1px solid var(--border); color:var(--muted); background:var(--panel); padding:9px 17px; border-radius:30px; }
+    .tab-btn.active { color:var(--text); border-color:rgba(101,214,196,.45); background:rgba(101,214,196,.13); }
+    .formula-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .formula-card { padding:19px; }
+    .formula-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .formula-top h3 { margin:0; font-size:15px; }
+    .formula { text-align:center; font-size:25px; font-weight:800; letter-spacing:1px; padding:18px 8px; color:var(--accent); }
+    .formula-card p { color:var(--muted); font-size:12px; margin:0; }
+    .copy-btn, .secondary-btn { border:1px solid var(--border); color:var(--text); background:rgba(130,150,180,.08); padding:7px 11px; border-radius:10px; font-size:11px; }
+    .copy-btn:hover, .secondary-btn:hover { border-color:var(--accent); }
+    .panel { padding:23px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .field { display:grid; gap:6px; margin-bottom:13px; }
+    .field label { font-size:12px; color:var(--muted); font-weight:700; }
+    .field input, .field select, .note-editor textarea { width:100%; border:1px solid var(--border); outline:none; color:var(--text); background:var(--input);
+      border-radius:12px; padding:12px 13px; }
+    .field input:focus, .field select:focus, .note-editor textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(101,214,196,.1); }
+    select option { color:#17243a; }
+    .primary-btn { border:0; border-radius:12px; color:#06221f; font-weight:800; padding:11px 19px;
+      background:linear-gradient(135deg,var(--accent),#9ce8d6); box-shadow:0 8px 22px rgba(65,190,170,.18); }
+    .primary-btn:hover { filter:brightness(1.05); transform:translateY(-1px); }
+    .result-box { display:none; margin-top:16px; padding:16px; border-radius:14px; border:1px solid rgba(101,214,196,.3);
+      background:rgba(101,214,196,.09); }
+    .result-box.show { display:block; }
+    .result-box strong { color:var(--accent); font-size:23px; }
+    .note-editor { padding:20px; margin-bottom:18px; }
+    .note-editor textarea { min-height:115px; resize:vertical; }
+    .note-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; }
+    .notes-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .note-card { padding:17px; min-width:0; }
+    .note-card p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 15px; font-size:13px; }
+    .note-card small { color:var(--muted); display:block; margin-bottom:12px; }
+    .note-card-actions { display:flex; gap:8px; }
+    .danger-btn { border:1px solid rgba(255,107,120,.25); color:var(--danger); background:rgba(255,107,120,.08); padding:7px 10px; border-radius:9px; font-size:11px; }
+    .canvas-panel { padding:16px; }
+    .canvas-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:13px; }
+    .tool-btn { min-height:37px; padding:7px 11px; border:1px solid var(--border); border-radius:10px; background:var(--input); color:var(--text); font-size:12px; }
+    .tool-btn.active { border-color:var(--accent); background:rgba(101,214,196,.13); }
+    .color-dot { display:inline-block; width:13px; height:13px; border-radius:50%; margin-right:5px; vertical-align:-2px; border:1px solid rgba(128,128,128,.3); }
+    #drawingCanvas { display:block; width:100%; height: min(58dvh, 510px); min-height:260px; border:1px solid var(--border); border-radius:13px;
+      background-color:#fff; touch-action:none; cursor:crosshair; }
+    #drawingCanvas.grid-on { background-image:linear-gradient(#e6edf5 1px, transparent 1px),linear-gradient(90deg,#e6edf5 1px,transparent 1px); background-size:20px 20px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-bottom:17px; }
+    .stat-card { padding:15px 18px; }
+    .stat-card span { display:block; color:var(--muted); font-size:11px; }
+    .stat-card strong { font-size:25px; }
+    .quiz-question { padding:17px; margin-bottom:12px; }
+    .quiz-question h3 { font-size:14px; margin:0 0 12px; }
+    .option { display:flex; align-items:flex-start; gap:9px; padding:8px 10px; border-radius:9px; font-size:13px; cursor:pointer; }
+    .option:hover { background:rgba(130,150,180,.08); }
+    .option.correct { color:var(--success); background:rgba(69,214,163,.12); }
+    .option.wrong { color:var(--danger); background:rgba(255,107,120,.12); }
+    .option input { accent-color:var(--accent); margin-top:5px; }
+    .explanation { display:none; margin:10px 0 0; padding:10px 12px; border-radius:10px; background:rgba(124,156,255,.1); color:var(--muted); font-size:12px; }
+    .explanation.show { display:block; }
+    .quiz-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
+    .timer { color:var(--accent); font-weight:800; font-variant-numeric:tabular-nums; }
+    .score-banner { display:none; margin-top:15px; padding:17px; border:1px solid rgba(101,214,196,.3); background:rgba(101,214,196,.09); border-radius:14px; }
+    .score-banner.show { display:block; }
+    .empty { text-align:center; color:var(--muted); padding:25px; font-size:13px; }
+    .mobile-header, .bottom-nav { display:none; }
+    @media (max-width:1100px) {
+      .chapter-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .notes-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .main { padding-left:25px; padding-right:25px; }
+    }
+    @media (max-width:767px) {
+      .sidebar { display:none; }
+      .main { margin:0; padding:0 15px calc(88px + env(safe-area-inset-bottom)); min-height:100dvh; }
+      .mobile-header { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:12px;
+        margin:0 -15px 18px; padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--panel-strong);
+        border-bottom:1px solid var(--border); backdrop-filter:blur(20px); }
+      .mobile-brand { display:flex; align-items:center; gap:9px; font-weight:800; }
+      .mobile-brand .brand-mark { width:34px; height:34px; border-radius:11px; font-size:16px; }
+      .mobile-header .theme-btn { width:auto; padding:9px 11px; border-radius:11px; }
+      .topbar { margin:0 0 18px; }
+      .topbar .avatar { display:none; }
+      .bottom-nav { position:fixed; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; z-index:40;
+        inset:auto 0 0; padding:8px 5px calc(8px + env(safe-area-inset-bottom)); background:var(--panel-strong);
+        border-top:1px solid var(--border); backdrop-filter:blur(22px); }
+      .bottom-nav .nav-btn { flex-direction:column; justify-content:center; gap:3px; padding:6px 1px; border-radius:10px; font-size:9px; text-align:center; }
+      .bottom-nav .nav-btn i { font-size:16px; width:auto; }
+      .chapter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+      .chapter-card { min-height:155px; padding:15px; }
+      .welcome { padding:17px; }
+      .welcome-art { font-size:33px; padding:0; }
+      .formula-grid, .form-grid { grid-template-columns:1fr; }
+      .notes-grid { grid-template-columns:1fr; }
+      .stats-grid { gap:8px; }
+      .stat-card { padding:12px; }
+      .stat-card strong { font-size:21px; }
+      .panel { padding:16px; }
+      .section-head { align-items:flex-start; flex-direction:column; }
+      .quiz-footer { align-items:flex-start; flex-direction:column; }
+    }
+    @media (max-width:360px) {
+      .chapter-grid { grid-template-columns:1fr; }
+      .bottom-nav .nav-btn { font-size:8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><i class="fa-solid fa-atom"></i></div><div><strong>PhysicsLab</strong><small>Learn • Explore • Master</small></div></div>
+    <div class="nav-label">LEARNING SPACE</div>
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-btn active" data-page="home"><i class="fa-solid fa-house"></i> Home</button>
+      <button class="nav-btn" data-page="encyclopedia"><i class="fa-solid fa-book-open"></i> Encyclopedia</button>
+      <button class="nav-btn" data-page="calculator"><i class="fa-solid fa-calculator"></i> Smart Calculator</button>
+      <button class="nav-btn" data-page="notes"><i class="fa-solid fa-note-sticky"></i> Smart Notes</button>
+      <button class="nav-btn" data-page="scratchpad"><i class="fa-solid fa-pen-ruler"></i> Scratchpad</button>
+      <button class="nav-btn" data-page="quiz"><i class="fa-solid fa-brain"></i> Random Quiz</button>
+    </nav>
+    <div class="sidebar-bottom"><button class="theme-btn theme-toggle"><i class="fa-solid fa-moon"></i><span>Switch appearance</span></button></div>
+  </aside>
+
+  <main class="main">
+    <header class="mobile-header">
+      <div class="mobile-brand"><div class="brand-mark"><i class="fa-solid fa-atom"></i></div>PhysicsLab</div>
+      <button class="theme-btn theme-toggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+    </header>
+    <div class="topbar">
+      <div><div class="eyebrow" id="pageEyebrow">YOUR PHYSICS JOURNEY</div><h1 id="pageTitle">Welcome back!</h1><div class="top-sub" id="pageSubtitle">Build understanding, one concept at a time.</div></div>
+      <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+    </div>
+
+    <section class="page active" id="page-home">
+      <div class="welcome glass"><div><h2>Explore the laws of the universe.</h2><p>Pick a chapter and turn curiosity into understanding.</p></div><div class="welcome-art"><i class="fa-solid fa-earth-americas"></i></div></div>
+      <div class="section-head"><div><h2>Chapters dashboard</h2><p>Your learning path starts here.</p></div><span class="pill">4 / 8 AVAILABLE</span></div>
+      <div class="chapter-grid" id="chapterGrid"></div>
+    </section>
+
+    <section class="page" id="page-encyclopedia">
+      <div class="section-head"><div><h2>Physics encyclopedia</h2><p>Quick references for important concepts and equations.</p></div></div>
+      <div class="tabs" id="formulaTabs">
+        <button class="tab-btn active" data-tab="basics">Basics</button>
+        <button class="tab-btn" data-tab="ohm">Ohm's Law</button>
+        <button class="tab-btn" data-tab="power">Power</button>
+        <button class="tab-btn" data-tab="induction">Induction</button>
+      </div>
+      <div class="formula-grid" id="formulaGrid"></div>
+    </section>
+
+    <section class="page" id="page-calculator">
+      <div class="section-head"><div><h2>Smart calculator</h2><p>Choose a law, select the unknown, and enter the known values.</p></div></div>
+      <div class="glass panel">
+        <div class="form-grid">
+          <div class="field"><label for="lawSelect">PHYSICS LAW</label><select id="lawSelect">
+            <option value="ohm">Ohm's Law</option><option value="power">Electrical Power</option>
+            <option value="shunt">Ammeter Shunt</option><option value="multiplier">Voltmeter Multiplier</option>
+          </select></div>
+          <div class="field"><label for="unknownSelect">WHAT DO YOU WANT TO CALCULATE?</label><select id="unknownSelect"></select></div>
+        </div>
+        <div id="calcInputs" class="form-grid"></div>
+        <button class="primary-btn" id="calculateBtn"><i class="fa-solid fa-equals"></i> Calculate</button>
+        <div class="result-box" id="calcResult" aria-live="polite"></div>
+      </div>
+      <p class="top-sub" style="margin-top:13px">Tip: enter values in the units shown beside each field.</p>
+    </section>
+
+    <section class="page" id="page-notes">
+      <div class="section-head"><div><h2>Smart notes</h2><p>Keep definitions, reminders, and worked steps in one place.</p></div></div>
+      <div class="glass note-editor">
+        <div class="field"><label for="noteText">NOTE CONTENT</label><textarea id="noteText" placeholder="Write a physics note..."></textarea></div>
+        <div class="note-actions"><span class="top-sub" id="noteMode">New note</span><button class="primary-btn" id="saveNoteBtn"><i class="fa-solid fa-floppy-disk"></i> Save note</button></div>
+      </div>
+      <div class="section-head"><div><h2>Saved notes</h2><p id="noteCount">0 notes saved</p></div></div>
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+
+    <section class="page" id="page-scratchpad">
+      <div class="section-head"><div><h2>Interactive scratchpad</h2><p>Sketch circuits, diagrams, and quick calculations.</p></div></div>
+      <div class="glass canvas-panel">
+        <div class="canvas-toolbar" role="toolbar" aria-label="Drawing tools">
+          <button class="tool-btn active color-tool" data-color="#172033"><span class="color-dot" style="background:#172033"></span>Black</button>
+          <button class="tool-btn color-tool" data-color="#2675e8"><span class="color-dot" style="background:#2675e8"></span>Blue</button>
+          <button class="tool-btn color-tool" data-color="#e34d5b"><span class="color-dot" style="background:#e34d5b"></span>Red</button>
+          <button class="tool-btn color-tool" data-color="#159b69"><span class="color-dot" style="background:#159b69"></span>Green</button>
+          <button class="tool-btn" id="eraserBtn"><i class="fa-solid fa-eraser"></i> Eraser</button>
+          <button class="tool-btn" id="undoBtn"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+          <button class="tool-btn" id="clearBtn"><i class="fa-solid fa-trash"></i> Clear</button>
+          <button class="tool-btn" id="gridBtn"><i class="fa-solid fa-border-all"></i> Grid: Off</button>
+          <button class="tool-btn" id="downloadCanvasBtn"><i class="fa-solid fa-download"></i> PNG</button>
+        </div>
+        <canvas id="drawingCanvas" aria-label="Drawing area"></canvas>
+      </div>
+    </section>
+
+    <section class="page" id="page-quiz">
+      <div class="section-head"><div><h2>Randomized quiz</h2><p>Five questions, five minutes. Check your understanding.</p></div></div>
+      <div class="stats-grid">
+        <div class="glass stat-card"><span>BEST SCORE</span><strong id="bestScore">0/5</strong></div>
+        <div class="glass stat-card"><span>QUIZZES TAKEN</span><strong id="quizCount">0</strong></div>
+        <div class="glass stat-card"><span>TIME LEFT</span><strong class="timer" id="quizTimer">05:00</strong></div>
+      </div>
+      <div class="glass panel">
+        <div id="quizQuestions"></div>
+        <div class="quiz-footer"><span class="top-sub" id="quizStatus">A fresh set of five questions is ready.</span><div style="display:flex;gap:8px"><button class="secondary-btn" id="newQuizBtn">New quiz</button><button class="primary-btn" id="submitQuizBtn">Submit answers</button></div></div>
+        <div class="score-banner" id="scoreBanner" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="nav-btn active" data-page="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="nav-btn" data-page="encyclopedia"><i class="fa-solid fa-book-open"></i><span>Guide</span></button>
+    <button class="nav-btn" data-page="calculator"><i class="fa-solid fa-calculator"></i><span>Calc</span></button>
+    <button class="nav-btn" data-page="notes"><i class="fa-solid fa-note-sticky"></i><span>Notes</span></button>
+    <button class="nav-btn" data-page="scratchpad"><i class="fa-solid fa-pen-ruler"></i><span>Draw</span></button>
+    <button class="nav-btn" data-page="quiz"><i class="fa-solid fa-brain"></i><span>Quiz</span></button>
+  </nav>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const storage = {
+    get(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { console.warn('Local storage unavailable:', error); } }
+  };
+
+  // Page navigation
+  const pageMeta = {
+    home: ['YOUR PHYSICS JOURNEY', 'Welcome back!', 'Build understanding, one concept at a time.'],
+    encyclopedia: ['QUICK REFERENCE', 'Physics encyclopedia', 'The important equations, all in one place.'],
+    calculator: ['SOLVE WITH CONFIDENCE', 'Smart calculator', 'Let the equations do the arithmetic.'],
+    notes: ['YOUR PERSONAL LIBRARY', 'Smart notes', 'Save the ideas worth remembering.'],
+    scratchpad: ['THINK VISUALLY', 'Interactive scratchpad', 'Draw it out and make the idea clear.'],
+    quiz: ['TEST YOUR KNOWLEDGE', 'Randomized quiz', 'A little practice goes a long way.']
+  };
+  function showPage(name) {
+    if (!pageMeta[name]) return;
+    $$('.page').forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
+    $$('[data-page]').forEach(btn => btn.classList.toggle('active', btn.dataset.page === name));
+    const [eyebrow, title, subtitle] = pageMeta[name];
+    $('#pageEyebrow').textContent = eyebrow; $('#pageTitle').textContent = title; $('#pageSubtitle').textContent = subtitle;
+    if (name === 'scratchpad') requestAnimationFrame(resizeCanvas);
+  }
+  $$('[data-page]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+
+  // Theme preference
+  function applyTheme(theme) {
+    document.body.classList.toggle('light', theme === 'light');
+    storage.set('physicslab-theme', theme);
+    $$('.theme-toggle i').forEach(icon => { icon.className = theme === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; });
+  }
+  applyTheme(storage.get('physicslab-theme', 'dark'));
+  $$('.theme-toggle').forEach(btn => btn.addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light')));
+
+  // Chapter cards
+  const chapters = [
+    ['Physical quantities & measurement','Units, dimensions and precision','fa-ruler-combined'],
+    ['Motion in one dimension','Position, velocity and acceleration','fa-person-running'],
+    ['Forces and Newton’s laws','Understand interactions and motion','fa-atom'],
+    ['Work, energy and power','Energy transfer and conservation','fa-bolt'],
+    ['Circular motion','Angular speed and centripetal force','fa-circle-notch'],
+    ['Electricity','Current, voltage and resistance','fa-plug'],
+    ['Magnetism','Magnetic fields and forces','fa-magnet'],
+    ['Modern physics','A first look at the quantum world','fa-microscope']
+  ];
+  $('#chapterGrid').innerHTML = chapters.map((c, i) => `<article class="glass chapter-card ${i > 3 ? 'locked' : ''}">
+    <div class="chapter-icon"><i class="fa-solid ${c[2]}"></i></div><h3>${i+1}. ${c[0]}</h3><p>${c[1]}</p>
+    <div class="chapter-meta"><span>${i < 4 ? 'Learning module' : 'Coming soon'}</span><span class="pill">${i < 4 ? 'OPEN' : '<i class="fa-solid fa-lock"></i> LOCKED'}</span></div>
+  </article>`).join('');
+
+  // Encyclopedia tabs and copy actions
+  const formulaData = {
+    basics: [
+      ['Speed','v = d / t','Distance travelled divided by elapsed time.'],
+      ['Acceleration','a = Δv / Δt','Change in velocity per unit time.'],
+      ['Density','ρ = m / V','Mass per unit volume.'],
+      ['Weight','W = m g','Gravitational force on an object.']
+    ],
+    ohm: [
+      ['Ohm’s law','V = I R','Voltage equals current multiplied by resistance.'],
+      ['Current','I = V / R','Current through an ohmic component.'],
+      ['Resistance','R = V / I','Resistance is the ratio of voltage to current.']
+    ],
+    power: [
+      ['Electrical power','P = V I','Power transferred by an electrical component.'],
+      ['Power in a resistor','P = I² R','Useful when current and resistance are known.'],
+      ['Alternative power form','P = V² / R','Useful when voltage and resistance are known.']
+    ],
+    induction: [
+      ['Faraday’s law','ε = −N (ΔΦ / Δt)','Induced emf opposes the change in magnetic flux.'],
+      ['Magnetic flux','Φ = B A cos(θ)','For a uniform field through a flat surface.'],
+      ['Motional emf','ε = B ℓ v','For perpendicular field, length and motion.']
+    ]
+  };
+  function renderFormulas(tab) {
+    $('#formulaGrid').innerHTML = formulaData[tab].map((f, i) => `<article class="glass formula-card">
+      <div class="formula-top"><h3>${f[0]}</h3><button class="copy-btn" data-copy="${encodeURIComponent(f[1])}"><i class="fa-regular fa-copy"></i> Copy</button></div>
+      <div class="formula">${f[1]}</div><p>${f[2]}</p>
+    </article>`).join('');
+  }
+  renderFormulas('basics');
+  $$('#formulaTabs .tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    $$('#formulaTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn)); renderFormulas(btn.dataset.tab);
+  }));
+  $('#formulaGrid').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-copy]'); if (!btn) return;
+    const value = decodeURIComponent(btn.dataset.copy);
+    try { await navigator.clipboard.writeText(value); btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied'; }
+    catch { const area = document.createElement('textarea'); area.value = value; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); btn.textContent = 'Copied'; }
+    setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 1400);
+  });
+
+  // Calculator: target-specific input definitions and equations
+  const calculatorLaws = {
+    ohm: {
+      targets: { V: ['Voltage','V',[['I','Current','A'],['R','Resistance','Ω']], v => v.I*v.R],
+                 I: ['Current','A',[['V','Voltage','V'],['R','Resistance','Ω']], v => v.V/v.R],
+                 R: ['Resistance','Ω',[['V','Voltage','V'],['I','Current','A']], v => v.V/v.I] }
+    },
+    power: {
+      targets: { P: ['Power','W',[['V','Voltage','V'],['I','Current','A']], v => v.V*v.I],
+                 V: ['Voltage','V',[['P','Power','W'],['I','Current','A']], v => v.P/v.I],
+                 I: ['Current','A',[['P','Power','W'],['V','Voltage','V']], v => v.P/v.V] }
+    },
+    shunt: {
+      targets: { Rs: ['Shunt resistance','Ω',[['Ig','Full-scale galvanometer current','A'],['G','Galvanometer resistance','Ω'],['I','Desired full-scale current','A']], v => (v.Ig*v.G)/(v.I-v.Ig)] }
+    },
+    multiplier: {
+      targets: { Rm: ['Series multiplier resistance','Ω',[['V','Desired voltmeter range','V'],['Ig','Full-scale galvanometer current','A'],['G','Galvanometer resistance','Ω']], v => v.V/v.Ig-v.G] }
+    }
+  };
+  function updateCalculator() {
+    const law = calculatorLaws[$('#lawSelect').value];
+    $('#unknownSelect').innerHTML = Object.entries(law.targets).map(([key, def]) => `<option value="${key}">${def[0]} (${key})</option>`).join('');
+    renderCalcInputs();
+  }
+  function renderCalcInputs() {
+    const target = calculatorLaws[$('#lawSelect').value].targets[$('#unknownSelect').value];
+    $('#calcInputs').innerHTML = target[2].map(([key, label, unit]) => `<div class="field"><label for="calc-${key}">${label} (${unit})</label><input id="calc-${key}" type="number" step="any" inputmode="decimal" placeholder="Enter ${label.toLowerCase()}"></div>`).join('');
+    $('#calcResult').classList.remove('show');
+  }
+  $('#lawSelect').addEventListener('change', updateCalculator);
+  $('#unknownSelect').addEventListener('change', renderCalcInputs);
+  $('#calculateBtn').addEventListener('click', () => {
+    const target = calculatorLaws[$('#lawSelect').value].targets[$('#unknownSelect').value];
+    const values = {}; let valid = true;
+    target[2].forEach(([key]) => { const input = $(`#calc-${key}`); const value = Number(input.value); if (input.value.trim() === '' || !Number.isFinite(value)) valid = false; values[key] = value; });
+    const result = $('#calcResult');
+    if (!valid) { result.innerHTML = '<span style="color:var(--danger)">Please enter a valid number in every field.</span>'; result.classList.add('show'); return; }
+    if (Object.values(values).some(v => v === 0) && ['I','R','V','P','Ig'].some(k => values[k] === 0 && target[2].some(item => item[0] === k))) {
+      result.innerHTML = '<span style="color:var(--danger)">A denominator cannot be zero. Check the values you entered.</span>'; result.classList.add('show'); return;
+    }
+    if ($('#lawSelect').value === 'shunt' && values.I <= values.Ig) {
+      result.innerHTML = '<span style="color:var(--danger)">Desired ammeter current must be greater than the galvanometer full-scale current.</span>'; result.classList.add('show'); return;
+    }
+    const answer = target[3](values);
+    if (!Number.isFinite(answer) || ($('#lawSelect').value === 'multiplier' && answer < 0)) {
+      result.innerHTML = '<span style="color:var(--danger)">These values do not produce a valid result. Please check them.</span>'; result.classList.add('show'); return;
+    }
+    result.innerHTML = `<div class="top-sub">Calculated ${target[0]}</div><strong>${Number(answer.toPrecision(7)).toLocaleString()} ${target[1]}</strong><div class="top-sub">Using the selected physics relationship.</div>`;
+    result.classList.add('show');
+  });
+  updateCalculator();
+
+  // Smart notes CRUD
+  let notes = storage.get('physicslab-notes', []);
+  let editingNoteId = null;
+  function renderNotes() {
+    $('#noteCount').textContent = `${notes.length} ${notes.length === 1 ? 'note' : 'notes'} saved`;
+    $('#notesGrid').innerHTML = notes.length ? notes.map(note => `<article class="glass note-card">
+      <small>${new Date(note.updatedAt).toLocaleString()}</small><p>${escapeHTML(note.text)}</p>
+      <div class="note-card-actions"><button class="secondary-btn" data-edit="${note.id}"><i class="fa-solid fa-pen"></i> Edit</button><button class="danger-btn" data-delete="${note.id}"><i class="fa-solid fa-trash"></i> Delete</button></div>
+    </article>`).join('') : '<div class="glass empty" style="grid-column:1/-1">No notes yet. Add your first note above.</div>';
+  }
+  function escapeHTML(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function resetNoteEditor() { editingNoteId = null; $('#noteText').value = ''; $('#noteMode').textContent = 'New note'; $('#saveNoteBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save note'; }
+  $('#saveNoteBtn').addEventListener('click', () => {
+    const text = $('#noteText').value.trim(); if (!text) { $('#noteText').focus(); return; }
+    if (editingNoteId !== null) { notes = notes.map(n => n.id === editingNoteId ? {...n, text, updatedAt:Date.now()} : n); }
+    else notes.unshift({id:Date.now() + Math.random(), text, updatedAt:Date.now()});
+    storage.set('physicslab-notes', notes); resetNoteEditor(); renderNotes();
+  });
+  $('#notesGrid').addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit]'); const del = e.target.closest('[data-delete]');
+    if (edit) { const note = notes.find(n => String(n.id) === edit.dataset.edit); if (!note) return; editingNoteId = note.id; $('#noteText').value = note.text; $('#noteMode').textContent = 'Editing note'; $('#saveNoteBtn').innerHTML = '<i class="fa-solid fa-check"></i> Update note'; $('#noteText').focus(); }
+    if (del) { notes = notes.filter(n => String(n.id) !== del.dataset.delete); storage.set('physicslab-notes', notes); if (editingNoteId !== null && !notes.some(n => n.id === editingNoteId)) resetNoteEditor(); renderNotes(); }
+  });
+  renderNotes();
+
+  // Scratchpad canvas. Pointer events unify mouse, pen and touch; only one active pointer draws at a time.
+  const canvas = $('#drawingCanvas'); const ctx = canvas.getContext('2d');
+  let currentColor = '#172033', erasing = false, gridOn = false, activePointer = null, lastPoint = null, undoStack = [];
+  // The grid is a CSS background, so switching it on/off never alters the user's drawing.
+  function snapshot() { try { undoStack.push(ctx.getImageData(0,0,canvas.width,canvas.height)); if (undoStack.length > 20) undoStack.shift(); } catch {} }
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+    const ratio = Math.max(1, window.devicePixelRatio || 1);
+    const old = document.createElement('canvas'); old.width = canvas.width; old.height = canvas.height;
+    if (canvas.width && canvas.height) old.getContext('2d').drawImage(canvas,0,0);
+    canvas.width = Math.round(rect.width * ratio); canvas.height = Math.round(rect.height * ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0); ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,rect.width,rect.height);
+    if (old.width && old.height) ctx.drawImage(old,0,0,old.width/ratio,old.height/ratio,0,0,rect.width,rect.height);
+    canvas.classList.toggle('grid-on', gridOn);
+    undoStack = [];
+  }
+  function pointFromEvent(e) { const r = canvas.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  function startDraw(e) {
+    e.preventDefault(); if (activePointer !== null) return;
+    activePointer = e.pointerId; canvas.setPointerCapture(e.pointerId); snapshot(); lastPoint = pointFromEvent(e);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = erasing ? 22 : 3.2;
+    ctx.strokeStyle = erasing ? '#ffffff' : currentColor; ctx.beginPath(); ctx.moveTo(lastPoint.x,lastPoint.y); ctx.lineTo(lastPoint.x+.1,lastPoint.y+.1); ctx.stroke();
+  }
+  function moveDraw(e) {
+    e.preventDefault(); if (e.pointerId !== activePointer || !lastPoint) return;
+    const p = pointFromEvent(e); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = erasing ? 22 : 3.2;
+    ctx.strokeStyle = erasing ? '#ffffff' : currentColor; ctx.beginPath(); ctx.moveTo(lastPoint.x,lastPoint.y); ctx.lineTo(p.x,p.y); ctx.stroke(); lastPoint = p;
+  }
+  function endDraw(e) { e.preventDefault(); if (e.pointerId !== activePointer) return; activePointer = null; lastPoint = null; }
+  ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type => canvas.addEventListener(type, e => {
+    if (type === 'pointerdown') startDraw(e); else if (type === 'pointermove') moveDraw(e); else endDraw(e);
+  }, {passive:false}));
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  $$('.color-tool').forEach(btn => btn.addEventListener('click', () => {
+    currentColor = btn.dataset.color; erasing = false; $$('.color-tool').forEach(b => b.classList.toggle('active', b === btn)); $('#eraserBtn').classList.remove('active');
+  }));
+  $('#eraserBtn').addEventListener('click', () => { erasing = !erasing; $('#eraserBtn').classList.toggle('active',erasing); $$('.color-tool').forEach(b => b.classList.remove('active')); });
+  $('#undoBtn').addEventListener('click', () => { const previous = undoStack.pop(); if (!previous) return; ctx.putImageData(previous,0,0); });
+  $('#clearBtn').addEventListener('click', () => { snapshot(); const r = canvas.getBoundingClientRect(); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,r.width,r.height); });
+  $('#gridBtn').addEventListener('click', () => { gridOn = !gridOn; canvas.classList.toggle('grid-on',gridOn); $('#gridBtn').innerHTML = `<i class="fa-solid fa-border-all"></i> Grid: ${gridOn ? 'On' : 'Off'}`; });
+  $('#downloadCanvasBtn').addEventListener('click', () => {
+    const exportCanvas = document.createElement('canvas'); exportCanvas.width = canvas.width; exportCanvas.height = canvas.height;
+    const exportCtx = exportCanvas.getContext('2d'); exportCtx.fillStyle = '#fff'; exportCtx.fillRect(0,0,exportCanvas.width,exportCanvas.height);
+    if (gridOn) {
+      const ratio = Math.max(1, window.devicePixelRatio || 1); exportCtx.strokeStyle = '#e6edf5'; exportCtx.lineWidth = 1;
+      for (let x = 20*ratio; x < exportCanvas.width; x += 20*ratio) { exportCtx.beginPath(); exportCtx.moveTo(x,0); exportCtx.lineTo(x,exportCanvas.height); exportCtx.stroke(); }
+      for (let y = 20*ratio; y < exportCanvas.height; y += 20*ratio) { exportCtx.beginPath(); exportCtx.moveTo(0,y); exportCtx.lineTo(exportCanvas.width,y); exportCtx.stroke(); }
+    }
+    exportCtx.drawImage(canvas,0,0);
+    const link = document.createElement('a'); link.download = 'physicslab-scratchpad.png'; link.href = exportCanvas.toDataURL('image/png'); link.click();
+  });
+  const canvasObserver = new ResizeObserver(() => { if ($('#page-scratchpad').classList.contains('active')) resizeCanvas(); });
+  canvasObserver.observe(canvas); window.addEventListener('orientationchange', () => setTimeout(resizeCanvas,150));
+
+  // Quiz: each run draws five distinct questions from the question bank.
+  const questionBank = [
+    {q:'What is the SI unit of force?',o:['Joule','Newton','Watt','Pascal'],a:1,e:'Force is measured in newtons (N), named after Isaac Newton.'},
+    {q:'Which equation represents Ohm’s law?',o:['V = IR','P = mgh','F = ma²','ρ = mV'],a:0,e:'Ohm’s law states that voltage equals current multiplied by resistance.'},
+    {q:'What happens to the resistance of a typical metal wire as its temperature rises?',o:['It usually decreases','It stays exactly constant','It usually increases','It becomes zero'],a:2,e:'In a typical metallic conductor, increased temperature increases lattice vibrations and resistance.'},
+    {q:'Which quantity is measured in joules?',o:['Electric current','Energy','Potential difference','Resistance'],a:1,e:'The joule (J) is the SI unit of energy and work.'},
+    {q:'What is the approximate acceleration due to gravity near Earth’s surface?',o:['1.6 m/s²','3.0 m/s²','9.8 m/s²','98 m/s²'],a:2,e:'The standard approximate value near Earth’s surface is 9.8 m/s².'},
+    {q:'Which instrument is connected in series to measure current?',o:['Voltmeter','Ammeter','Thermometer','Barometer'],a:1,e:'An ammeter is connected in series so the circuit current passes through it.'},
+    {q:'What is the SI unit of electrical power?',o:['Volt','Ohm','Ampere','Watt'],a:3,e:'Electrical power is measured in watts (W).'},
+    {q:'If the net force on an object is zero, its acceleration is…',o:['Zero','Always increasing','Always negative','Equal to its velocity'],a:0,e:'Newton’s second law gives a = Fnet/m, so zero net force means zero acceleration.'},
+    {q:'Which of these is a vector quantity?',o:['Mass','Time','Velocity','Temperature'],a:2,e:'Velocity has both magnitude and direction, so it is a vector.'},
+    {q:'Magnetic flux is measured in…',o:['Tesla','Weber','Henry','Coulomb'],a:1,e:'The SI unit of magnetic flux is the weber (Wb).'},
+    {q:'A 2 Ω resistor carries a current of 3 A. What is the voltage?',o:['1.5 V','5 V','6 V','9 V'],a:2,e:'Using V = IR: V = 3 × 2 = 6 volts.'},
+    {q:'Which principle says energy cannot be created or destroyed?',o:['Conservation of energy','Newton’s third law','Hooke’s law','Pascal’s principle'],a:0,e:'The conservation principle states that total energy in an isolated system remains constant.'}
+  ];
+  let quizQuestions = [], quizFinished = false, quizInterval = null, secondsLeft = 300;
+  let bestScore = storage.get('physicslab-best-score',0), quizzesTaken = storage.get('physicslab-quiz-count',0);
+  function updateQuizStats() { $('#bestScore').textContent = `${bestScore}/5`; $('#quizCount').textContent = quizzesTaken; }
+  function shuffle(items) { const arr = [...items]; for (let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+  function formatTime(seconds) { return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
+  function startTimer() {
+    clearInterval(quizInterval); secondsLeft = 300; $('#quizTimer').textContent = formatTime(secondsLeft);
+    quizInterval = setInterval(() => { secondsLeft--; $('#quizTimer').textContent = formatTime(secondsLeft); if (secondsLeft <= 0) finishQuiz(true); },1000);
+  }
+  function newQuiz() {
+    clearInterval(quizInterval); quizFinished = false; quizQuestions = shuffle(questionBank).slice(0,5);
+    $('#quizQuestions').innerHTML = quizQuestions.map((q,i) => `<article class="glass quiz-question" data-question="${i}">
+      <h3>${i+1}. ${q.q}</h3><div>${q.o.map((option,j) => `<label class="option" data-option="${j}"><input type="radio" name="q${i}" value="${j}"><span>${option}</span></label>`).join('')}</div>
+      <div class="explanation" id="explanation-${i}"></div>
+    </article>`).join('');
+    $('#scoreBanner').classList.remove('show'); $('#scoreBanner').textContent = '';
+    $('#quizStatus').textContent = 'A fresh set of five questions is ready.'; $('#submitQuizBtn').disabled = false; $('#submitQuizBtn').style.opacity = '1';
+    startTimer();
+  }
+  function finishQuiz(fromTimer = false) {
+    if (quizFinished) return; quizFinished = true; clearInterval(quizInterval);
+    let score = 0;
+    quizQuestions.forEach((q,i) => {
+      const card = $(`[data-question="${i}"]`); const selected = card.querySelector('input:checked'); const chosen = selected ? Number(selected.value) : -1;
+      if (chosen === q.a) score++;
+      $$('input',card).forEach(input => input.disabled = true);
+      $$('.option',card).forEach((label,j) => { if (j === q.a) label.classList.add('correct'); else if (j === chosen) label.classList.add('wrong'); });
+      const explanation = $(`#explanation-${i}`); explanation.innerHTML = `<strong>${chosen === q.a ? 'Correct!' : 'Review this one:'}</strong> ${q.e}`; explanation.classList.add('show');
+    });
+    quizzesTaken++; if (score > bestScore) bestScore = score;
+    storage.set('physicslab-best-score',bestScore); storage.set('physicslab-quiz-count',quizzesTaken); updateQuizStats();
+    $('#scoreBanner').innerHTML = `<strong>Final score: ${score}/5</strong><div class="top-sub">${fromTimer ? 'Time is up. ' : ''}${score === 5 ? 'Excellent work!' : score >= 3 ? 'Good effort — keep practising.' : 'Keep learning and try another round.'}</div>`;
+    $('#scoreBanner').classList.add('show'); $('#quizStatus').textContent = 'Quiz completed.'; $('#submitQuizBtn').disabled = true; $('#submitQuizBtn').style.opacity = '.5';
+  }
+  $('#submitQuizBtn').addEventListener('click', () => finishQuiz(false));
+  $('#newQuizBtn').addEventListener('click', newQuiz);
+  updateQuizStats(); newQuiz();
+})();
+</script>
+</body>
+</html>
